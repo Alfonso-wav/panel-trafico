@@ -1,0 +1,34 @@
+# Caddy → panel de tráfico. El formato JSON de Caddy se lee tal cual (es el más completo).
+(registro) {
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 20
+			roll_keep_for 2160h
+		}
+		# No guardar cookies ni cabeceras de autorización
+		format filter {
+			request>headers>Cookie delete
+			request>headers>Authorization delete
+		}
+	}
+}
+
+# Honeypot (opcional, con PANEL_HONEYPOT=1): 403 a las IP de la lista negra, comprobado en cada petición
+(lista-negra) {
+	@negra file {
+		root /srv/lista-negra
+		try_files /{client_ip}
+	}
+	handle @negra {
+		log_append bloqueado 1
+		respond "403" 403
+	}
+}
+
+ejemplo.com {
+	import registro
+	import lista-negra
+	root * /srv/web
+	file_server
+}

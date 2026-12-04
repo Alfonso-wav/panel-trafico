@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tráfico</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header class="barra">
+  <div class="prompt"><span class="u" id="nombre">panel</span><span class="d">@</span><span class="h">analitica</span><span class="d">:~$</span> <span id="cmd">watch -n 10 trafico</span> <span id="args" class="d"></span><span class="cursor">▌</span></div>
+  <div class="estado"><span id="vivo" class="punto"></span> <span id="reloj">--:--:--</span></div>
+</header>
+
+<nav class="pestanas" role="tablist" aria-label="Vistas">
+  <button role="tab" id="tab-trafico" data-vista="trafico" aria-controls="main">[ tráfico ]</button>
+  <button role="tab" id="tab-servidor" data-vista="servidor" aria-controls="main">[ servidor ]</button>
+</nav>
+
+<nav class="filtros" aria-label="Filtros">
+  <div class="grupo" role="group" aria-label="Rango">
+    <span class="et">--rango</span>
+    <button data-rango="1h">1h</button><button data-rango="24h">24h</button><button data-rango="7d">7d</button><button data-rango="30d">30d</button><button data-rango="todo">todo</button>
+  </div>
+  <div class="grupo" role="group" aria-label="Sitio" id="filtro-sitio">
+    <span class="et">--sitio</span>
+    <button data-sitio="">*</button>
+  </div>
+  <div class="grupo" role="group" aria-label="Tráfico">
+    <span class="et">--incluir</span>
+    <button data-tipo="humano">humanos</button><button data-tipo="bot">bots</button><button data-tipo="escaneo">escaneos</button>
+  </div>
+</nav>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="panel ancho">
+    <h2>┌─ mapamundi en vivo <span class="d">cada ping es una petición · los puntos fijos son los visitantes del rango</span> <span class="d" id="mapa-ritmo"></span></h2>
+    <div class="leyenda" id="leyenda-mapa"></div>
+    <div class="mapa" id="mapa"><canvas id="c-mapa" role="img" aria-label="Mapamundi con la actividad del tráfico"></canvas><div class="mapa-feed" id="mapa-feed" aria-live="off"></div></div>
+  </section>
+
+  <section class="panel ancho">
+    <h2>┌─ peticiones por sitio <span class="d" id="paso"></span></h2>
+    <div class="leyenda" id="leyenda-pet"></div>
+    <div class="grafico" id="g-peticiones"></div>
+  </section>
+
+  <section class="panel">
+    <h2>┌─ visitantes únicos y páginas vistas</h2>
+    <div class="leyenda" id="leyenda-vis"></div>
+    <div class="grafico" id="g-visitantes"></div>
+  </section>
+
+  <section class="panel">
+    <h2>┌─ tiempo de respuesta (ms)</h2>
+    <div class="leyenda" id="leyenda-lat"></div>
+    <div class="grafico" id="g-latencia"></div>
+  </section>
+
+  <section class="panel">
+    <h2>┌─ páginas vistas · día × hora <span class="d" id="zona-calor"></span></h2>
+    <div class="grafico" id="g-calor"></div>
+  </section>
+
+  <section class="panel">
+    <h2>┌─ en vivo <span class="d">tail -f access.log</span></h2>
+    <div class="tail" id="tail"></div>
+  </section>
+
+  <section class="panel ancho">
+    <h2>┌─ visitantes <span class="d">ip + navegador · clic para ver su rastro</span></h2>
+    <div class="tabla-scroll"><table id="t-visitantes"></table></div>
+  </section>
+
+  <section class="panel ancho oculto" id="sec-negra">
+    <h2>┌─ lista negra <span class="d">honeypot: quien pide una ruta cebo (.env, .git, wp-login, *.php…) recibe 403 en todo · clic para ver su rastro</span> <span class="d" id="negra-info"></span></h2>
+    <div class="tabla-scroll"><table id="t-negra"></table></div>
+  </section>
+
+  <section class="panel ancho oculto" id="detalle">
+    <h2>┌─ rastro de <span id="det-ip"></span> <button id="det-cerrar" class="mini">[x] cerrar</button></h2>
+    <div id="det-geo" class="d"></div>
+    <div class="tabla-scroll alto"><table id="t-detalle"></table></div>
+  </section>
+
+  <section class="panel ancho" id="almacen">
+    <h2>┌─ almacenamiento y rendimiento del servidor <span class="d" id="alm-info"></span></h2>
+    <div class="kpis" id="alm-kpis"></div>
+    <div class="alm-barra" id="alm-barra" role="img" aria-label="Uso del disco"></div>
+    <div class="alm-rejilla">
+      <div class="alm-caja"><h3>disco · lectura y escritura</h3><div class="leyenda" id="leyenda-io"></div><div class="grafico" id="g-io"></div></div>
+      <div class="alm-caja"><h3>disco · operaciones por segundo</h3><div class="leyenda" id="leyenda-iops"></div><div class="grafico" id="g-iops"></div></div>
+      <div class="alm-caja"><h3>cpu y carga</h3><div class="leyenda" id="leyenda-cpu"></div><div class="grafico" id="g-cpu"></div></div>
+      <div class="alm-caja"><h3>memoria</h3><div class="leyenda" id="leyenda-mem"></div><div class="grafico" id="g-mem"></div></div>
+      <div class="alm-caja"><h3>red · ancho de banda</h3><div class="leyenda" id="leyenda-red"></div><div class="grafico" id="g-red"></div></div>
+      <div class="alm-caja"><h3>ocupación y latencia del disco</h3><div class="leyenda" id="leyenda-uso"></div><div class="grafico" id="g-uso"></div></div>
+    </div>
+    <div class="tabla-scroll"><table id="t-carpetas"></table></div>
+  </section>
+
+  <section class="tops" id="tops"></section>
+</main>
+
+<footer class="pie d">geolocalización local con <a href="https://db-ip.com">IP Geolocation by DB-IP</a> (CC BY 4.0) · nada sale de esta máquina · <span id="version"></span></footer>
+<div id="tip" class="tip" role="tooltip"></div>
+<script src="/mundo.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

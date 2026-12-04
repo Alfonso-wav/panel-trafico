@@ -1,0 +1,29 @@
+# Panel de tráfico. Copia .env.example a .env, ajusta las rutas y: docker compose up -d --build
+# Por defecto solo escucha en 127.0.0.1:8092; desde fuera, túnel SSH: ssh -L 8092:127.0.0.1:8092 tu-servidor
+services:
+  panel:
+    build: .
+    image: panel-trafico:2
+    container_name: panel-trafico
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PANEL_PUERTO_LOCAL:-8092}:8080"
+    env_file: .env
+    volumes:
+      # Carpeta con los registros de acceso del servidor web (solo lectura)
+      - ${RUTA_LOGS:-/var/log/nginx}:/logs:ro
+      # Bases de geolocalización (scripts/descargar_geo.sh)
+      - ./geo:/geo:ro
+      # Lista negra del honeypot (solo si PANEL_HONEYPOT=1): el panel la escribe, el servidor web la lee
+      - ${RUTA_LISTA_NEGRA:-./lista-negra}:/lista-negra
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

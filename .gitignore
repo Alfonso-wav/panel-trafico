@@ -1,0 +1,6 @@
+.env
+geo/
+lista-negra/
+logs/
+__pycache__/
+*.pyc
