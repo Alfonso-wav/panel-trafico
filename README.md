@@ -1,5 +1,7 @@
 # panel-trafico
 
+![El panel con el tráfico real de datardos.com](docs/panel.png)
+
 Panel de tráfico web en tiempo real que **lee los registros de acceso de tu servidor** (Caddy, nginx, Apache…) y lo
 enseña todo en una página de estilo terminal: visitantes, páginas vistas, sesiones, mapamundi en vivo, países,
 operadores, navegadores, bots y escáneres, tiempos de respuesta, y estado de la máquina (disco, CPU, memoria, red).
