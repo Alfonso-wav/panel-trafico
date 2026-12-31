@@ -1,6 +1,9 @@
 # panel-trafico
 
-![El panel con el tráfico real de datardos.com](docs/panel.png)
+![El panel con un mes de tráfico real de datardos.com](docs/panel-30d.png)
+
+<sub>Captura de la instalación de datardos.com. Las pestañas «marketing» y «fuentes» y el estado de varios servidores son
+ampliaciones propias que no están en este repositorio.</sub>
 
 Panel de tráfico web en tiempo real que **lee los registros de acceso de tu servidor** (Caddy, nginx, Apache…) y lo
 enseña todo en una página de estilo terminal: visitantes, páginas vistas, sesiones, mapamundi en vivo, países,
